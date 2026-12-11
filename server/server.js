@@ -14,6 +14,7 @@ const pool = databaseUrl ? new Pool({ connectionString: databaseUrl, max: 10 }) 
 const validStatuses = new Set(['Open', 'Pending', 'Closed']);
 const validPriorities = new Set(['Urgent', 'High', 'Normal', 'Low']);
 const validAssignees = new Set(['Jordan Lee', 'Alex Morgan', 'Sam Kim']);
+const validCategories = new Set(['account', 'billing', 'bug', 'feature']);
 
 app.disable('x-powered-by');
 app.use(express.json({ limit: '32kb' }));
@@ -28,7 +29,7 @@ function formattedTime(value) {
 }
 
 function toComment(row) {
-  return { id: row.id, author: row.author, initials: row.initials, text: row.body, time: formattedTime(row.created_at) };
+  return { id: row.id, author: row.author, initials: row.initials, text: row.body, time: formattedTime(row.created_at), createdAt: row.created_at.toISOString() };
 }
 
 function toTicket(row, comments = []) {
@@ -46,6 +47,8 @@ function toTicket(row, comments = []) {
     icon: row.icon,
     iconColor: row.icon_color,
     updated: formattedTime(row.updated_at),
+    createdAt: row.created_at.toISOString(),
+    updatedAt: row.updated_at.toISOString(),
     comments
   };
 }
@@ -58,7 +61,8 @@ async function getTicketByKey(ticketKey) {
   return toTicket(row, comments.rows.map(toComment));
 }
 
-app.get('/api/health', requireDatabase, async (_request, response) => {
+app.get('/api/health', async (_request, response) => {
+  if (!pool) return response.json({ status: 'local', database: 'not-configured' });
   await pool.query('SELECT 1');
   response.json({ status: 'ok', database: 'connected' });
 });
@@ -82,40 +86,52 @@ app.get('/api/tickets', requireDatabase, async (_request, response) => {
 });
 
 app.post('/api/tickets', requireDatabase, async (request, response) => {
-  const { subject, requester, description = '', priority = 'Normal' } = request.body || {};
+  const { subject, requester, description = '', priority = 'Normal', category = 'account', assignee = 'Jordan Lee' } = request.body || {};
   if (typeof subject !== 'string' || !subject.trim() || typeof requester !== 'string' || !requester.trim()) {
     return response.status(400).json({ error: 'Subject and requester are required.' });
   }
   if (!validPriorities.has(priority)) return response.status(400).json({ error: 'Priority is not valid.' });
+  if (!validCategories.has(category)) return response.status(400).json({ error: 'Category is not valid.' });
+  if (!validAssignees.has(assignee)) return response.status(400).json({ error: 'Assignee is not valid.' });
 
   const name = requester.trim();
   const initials = name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
   const result = await pool.query(
     `INSERT INTO tickets (ticket_key, subject, requester, requester_initials, requester_color, description, status, priority, assignee, category, icon, icon_color)
-     VALUES ('RL-' || nextval('ticket_number_seq')::text, $1, $2, $3, 'blue', $4, 'Open', $5, 'Jordan Lee', 'account', '✉', 'violet-bg')
+     VALUES ('RL-' || nextval('ticket_number_seq')::text, $1, $2, $3, 'blue', $4, 'Open', $5, $6, $7, $8, $9)
      RETURNING *`,
-    [subject.trim(), name, initials || 'CU', typeof description === 'string' ? description.trim() : '', priority]
+    [subject.trim(), name, initials || 'CU', typeof description === 'string' ? description.trim() : '', priority, assignee, category, category === 'billing' ? '＄' : category === 'bug' ? '⌘' : category === 'feature' ? '✦' : '✉', category === 'billing' ? 'orange-bg' : category === 'bug' ? 'blue-bg' : category === 'feature' ? 'green-bg' : 'violet-bg']
   );
   response.status(201).json(toTicket(result.rows[0]));
 });
 
 app.patch('/api/tickets/:ticketKey', requireDatabase, async (request, response) => {
-  const { status, assignee } = request.body || {};
-  if (status === undefined && assignee === undefined) return response.status(400).json({ error: 'Provide a status or assignee to update.' });
-  if (status !== undefined && !validStatuses.has(status)) return response.status(400).json({ error: 'Status is not valid.' });
-  if (assignee !== undefined && !validAssignees.has(assignee)) return response.status(400).json({ error: 'Assignee is not valid.' });
-
+  const changes = request.body || {};
+  const columns = { status: 'status', priority: 'priority', assignee: 'assignee', subject: 'subject', requester: 'requester', description: 'description', category: 'category', initials: 'requester_initials', color: 'requester_color' };
+  const entries = Object.entries(changes).filter(([key]) => columns[key]);
+  if (!entries.length) return response.status(400).json({ error: 'Provide at least one supported ticket field to update.' });
+  if (changes.status !== undefined && !validStatuses.has(changes.status)) return response.status(400).json({ error: 'Status is not valid.' });
+  if (changes.priority !== undefined && !validPriorities.has(changes.priority)) return response.status(400).json({ error: 'Priority is not valid.' });
+  if (changes.assignee !== undefined && !validAssignees.has(changes.assignee)) return response.status(400).json({ error: 'Assignee is not valid.' });
+  if (changes.category !== undefined && !validCategories.has(changes.category)) return response.status(400).json({ error: 'Category is not valid.' });
+  if (changes.subject !== undefined && (typeof changes.subject !== 'string' || !changes.subject.trim())) return response.status(400).json({ error: 'Subject cannot be empty.' });
+  if (changes.requester !== undefined && (typeof changes.requester !== 'string' || !changes.requester.trim())) return response.status(400).json({ error: 'Requester cannot be empty.' });
+  if (changes.description !== undefined && typeof changes.description !== 'string') return response.status(400).json({ error: 'Description must be text.' });
+  const values = entries.map(([, value]) => value);
+  const assignments = entries.map(([key], index) => `${columns[key]} = $${index + 2}`);
+  assignments.push('updated_at = now()');
   const result = await pool.query(
-    `UPDATE tickets SET
-       status = COALESCE($2, status),
-       assignee = COALESCE($3, assignee),
-       updated_at = now()
-     WHERE ticket_key = $1
-     RETURNING *`,
-    [request.params.ticketKey, status ?? null, assignee ?? null]
+    `UPDATE tickets SET ${assignments.join(', ')} WHERE ticket_key = $1 RETURNING *`,
+    [request.params.ticketKey, ...values]
   );
   if (!result.rowCount) return response.status(404).json({ error: 'Ticket was not found.' });
   response.json(await getTicketByKey(request.params.ticketKey));
+});
+
+app.delete('/api/tickets/:ticketKey', requireDatabase, async (request, response) => {
+  const result = await pool.query('DELETE FROM tickets WHERE ticket_key = $1', [request.params.ticketKey]);
+  if (!result.rowCount) return response.status(404).json({ error: 'Ticket was not found.' });
+  response.status(204).end();
 });
 
 app.post('/api/tickets/:ticketKey/comments', requireDatabase, async (request, response) => {

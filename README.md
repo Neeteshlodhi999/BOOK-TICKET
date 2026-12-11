@@ -1,12 +1,12 @@
 # Book Ticket
 
-A support workspace for a small customer service team. It includes an overview dashboard, ticket filtering, ticket creation, ticket details, editable status and assignee, and conversation replies. Express serves the interface and REST API; PostgreSQL stores tickets and replies.
+A responsive support workspace for a small customer service team. The dashboard includes live ticket metrics, weekly activity and priority charts, filters, sorting, pagination, bulk actions, and recent activity. Create, edit, assign, update, reply to, export, and delete tickets. Ticket and activity data persist in local storage; when the REST API is available, ticket changes also sync to PostgreSQL.
 
 ## Run locally
 
 ### Browser demo
 
-Open `index.html` directly in a modern browser. The app uses local storage when the API is unavailable.
+Open `index.html` directly in a modern browser. All dashboard interactions work with local storage; the API status badge shows whether the app is also connected to PostgreSQL.
 
 ### API and PostgreSQL
 
@@ -34,23 +34,27 @@ To reset the seeded sample data, open the browser developer console and run:
 
 ```js
 localStorage.removeItem('book-ticket-tickets');
+localStorage.removeItem('book-ticket-activity');
 location.reload();
 ```
 
 ## Features
 
-- Search tickets and filter by status, assignment, priority, and category
-- Create tickets with a subject, requester, priority, and description
-- Open ticket details and update status or assignee
-- Add conversation replies
-- Persist data in PostgreSQL through the API, with local storage fallback when running the static demo
-- Responsive layout for desktop and smaller screens
+- Four live metrics, a 7-day ticket activity chart, and priority distribution
+- Search and combine status, priority, and category filters
+- Sort by newest, oldest, priority, or subject; paginate and choose page size
+- Select multiple tickets and bulk update status or priority, or delete with confirmation
+- Create and edit tickets with validation; manage status, priority, category, and assignee
+- Ticket details, conversation replies, deletion confirmation, activity log, and CSV export
+- Responsive navigation, filters, tables, dialogs, charts, and toast notifications
+- Local storage persistence with optional PostgreSQL API synchronization
 
 ## Files
 
 - `index.html` — accessible page structure and dialogs
 - `styles.css` — responsive interface styles
 - `app.js` — sample data, ticket interactions, and local persistence
+- `api.css` — connection indicator styling
 - `server/server.js` — Express REST API and static file server
 - `db/schema.sql` — PostgreSQL ticket and comment tables
 - `db/seed.sql` — sample support tickets

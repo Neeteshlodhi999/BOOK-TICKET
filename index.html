@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#f6f7fb" />
+  <meta name="theme-color" content="#f7f8fa" />
+  <meta name="description" content="Book Ticket support team workspace" />
   <title>Book Ticket — Support workspace</title>
+  <link rel="icon" href="data:," />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -13,55 +15,91 @@
 </head>
 <body>
   <div class="app-shell">
-    <aside class="sidebar">
-      <a class="brand" href="#top"><span class="brand-mark">b</span><span>book ticket</span></a>
-      <div class="workspace"><span class="workspace-mark">N</span><span><strong>Northstar Studio</strong><small>Support workspace</small></span><span class="muted push">⌄</span></div>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview" aria-label="Book Ticket overview"><span class="brand-mark">b</span><span>book ticket</span></a>
+      <div class="workspace-switcher"><span class="workspace-mark">N</span><span class="workspace-copy"><strong>Northstar Studio</strong><small>Support workspace</small></span><span class="workspace-chevron">⌄</span></div>
       <p class="nav-label">WORKSPACE</p>
-      <nav class="side-nav" aria-label="Workspace">
-        <a class="side-link active" href="#top"><span>▦</span> Overview</a>
-        <a class="side-link" href="#tickets" data-filter="all"><span>▤</span> All tickets <b id="nav-count">12</b></a>
-        <a class="side-link" href="#tickets" data-filter="open"><span>◷</span> Open</a>
-        <a class="side-link" href="#tickets" data-filter="mine"><span>♙</span> Assigned to me</a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#overview" data-view="overview"><span class="nav-icon">▦</span>Overview</a>
+        <a class="nav-link" href="#tickets" data-nav-filter="all"><span class="nav-icon">▤</span>All tickets<span class="nav-count" id="nav-total">12</span></a>
+        <a class="nav-link" href="#tickets" data-nav-filter="Open"><span class="nav-icon">◷</span>Open<span class="nav-count" id="nav-open">8</span></a>
+        <a class="nav-link" href="#tickets" data-nav-assignee="Jordan Lee"><span class="nav-icon">♙</span>Assigned to me</a>
+        <a class="nav-link" href="#analytics" data-view="analytics"><span class="nav-icon">⌁</span>Reports</a>
       </nav>
-      <p class="nav-label views-label">YOUR VIEWS</p>
-      <nav class="side-nav" aria-label="Ticket views">
-        <a class="side-link" href="#tickets" data-filter="urgent"><i class="dot red"></i> Urgent</a>
-        <a class="side-link" href="#tickets" data-filter="billing"><i class="dot purple"></i> Billing</a>
-        <a class="side-link" href="#tickets" data-filter="bug"><i class="dot blue"></i> Bug reports</a>
+      <p class="nav-label views-label">SAVED VIEWS</p>
+      <nav class="main-nav compact-nav" aria-label="Saved ticket views">
+        <a class="nav-link" href="#tickets" data-nav-priority="Urgent"><i class="view-dot red-dot"></i>Urgent</a>
+        <a class="nav-link" href="#tickets" data-nav-category="billing"><i class="view-dot violet-dot"></i>Billing</a>
+        <a class="nav-link" href="#tickets" data-nav-category="bug"><i class="view-dot blue-dot"></i>Bug reports</a>
       </nav>
-      <section class="team"><p class="nav-label">TEAM</p>
-        <div class="team-person"><span class="avatar mint">JL</span> Jordan Lee <i class="online"></i></div>
-        <div class="team-person"><span class="avatar peach">AM</span> Alex Morgan</div>
-        <div class="team-person"><span class="avatar lilac">SK</span> Sam Kim</div>
-        <button class="invite">＋ &nbsp;Invite teammate</button>
+      <section class="team-section" aria-label="Support team">
+        <p class="nav-label">YOUR TEAM</p>
+        <div class="team-person"><span class="avatar mint">JL</span><span>Jordan Lee</span><i class="presence"></i></div>
+        <div class="team-person"><span class="avatar peach">AM</span><span>Alex Morgan</span></div>
+        <div class="team-person"><span class="avatar lilac">SK</span><span>Sam Kim</span></div>
       </section>
-      <div class="profile"><span class="avatar blue">JD</span><span><strong>Jamie Davis</strong><small>Admin</small></span><span class="push muted">···</span></div>
+      <button class="profile-menu" id="profile-menu" aria-label="Account menu"><span class="avatar blue">JD</span><span class="profile-copy"><strong>Jamie Davis</strong><small>Workspace admin</small></span><span class="more-icon">···</span></button>
     </aside>
 
-    <main class="main" id="top">
-      <header class="topbar"><div class="crumb">Workspace <span>/</span> <strong>Overview</strong></div><div class="top-right"><button class="help" aria-label="Help">?</button><button class="bell" aria-label="Notifications">♧<i></i></button><span class="avatar blue">JD</span></div></header>
-      <div class="content">
-        <section class="welcome"><div><p class="eyebrow" id="today-label">YOUR SUPPORT WORKSPACE</p><h1>Good morning, Jamie <span class="sun">✳</span></h1><p class="subtle">Here’s what’s happening with your support team today.</p></div><button class="button primary" id="new-ticket"><span>＋</span> New ticket</button></section>
-        <section class="metrics" aria-label="Support metrics">
-          <article class="metric"><div class="metric-heading">Open tickets <span class="metric-icon violet-icon">▤</span></div><strong class="metric-number" id="open-metric">24</strong><p class="metric-caption"><b>↗ 12%</b> vs. last week</p><div class="spark purple-spark"><i style="--h:36%"></i><i style="--h:52%"></i><i style="--h:43%"></i><i style="--h:68%"></i><i style="--h:56%"></i><i style="--h:100%"></i></div></article>
-          <article class="metric"><div class="metric-heading">Waiting on us <span class="metric-icon orange-icon">◷</span></div><strong class="metric-number">8</strong><p class="metric-caption"><b>↘ 4%</b> vs. last week</p><div class="spark orange-spark"><i style="--h:100%"></i><i style="--h:75%"></i><i style="--h:82%"></i><i style="--h:61%"></i><i style="--h:53%"></i><i style="--h:38%"></i></div></article>
-          <article class="metric"><div class="metric-heading">Avg. first response <span class="metric-icon green-icon">◷</span></div><strong class="metric-number">2.4 <small>hrs</small></strong><p class="metric-caption"><b>↘ 18%</b> vs. last week</p><div class="spark green-spark"><i style="--h:100%"></i><i style="--h:85%"></i><i style="--h:73%"></i><i style="--h:65%"></i><i style="--h:48%"></i><i style="--h:31%"></i></div></article>
-          <article class="metric"><div class="metric-heading">CSAT score <span class="metric-icon blue-icon">☆</span></div><strong class="metric-number">96.8<small>%</small></strong><p class="metric-caption"><b>↗ 2.1%</b> vs. last week</p><div class="spark blue-spark"><i style="--h:43%"></i><i style="--h:55%"></i><i style="--h:62%"></i><i style="--h:74%"></i><i style="--h:68%"></i><i style="--h:100%"></i></div></article>
+    <main class="main-area">
+      <header class="topbar">
+        <div class="breadcrumbs"><span class="breadcrumb-workspace">Northstar Studio</span><span class="breadcrumb-separator">/</span><strong id="breadcrumb-page">Overview</strong></div>
+        <div class="topbar-actions">
+          <button class="icon-button mobile-menu" id="mobile-menu" aria-label="Open navigation">☰</button>
+          <button class="icon-button notifications-button" id="notifications-button" aria-label="Show recent activity">♧<span class="notification-dot"></span></button>
+          <span class="topbar-divider"></span>
+          <button class="user-chip" id="user-chip" aria-label="Account for Jamie Davis"><span class="avatar blue">JD</span><span>Jamie Davis</span><span class="chevron">⌄</span></button>
+        </div>
+        <section class="popover hidden" id="top-popover" aria-live="polite"></section>
+      </header>
+
+      <div class="page-content" id="overview">
+        <section class="page-heading">
+          <div><p class="eyebrow" id="date-label">SUPPORT OVERVIEW</p><h1>Good morning, Jamie <span class="heading-spark">✳</span></h1><p class="page-subtitle">Here’s what’s happening with your team today.</p></div>
+          <button class="button primary-button" id="new-ticket-button"><span class="plus">＋</span> New ticket</button>
         </section>
-        <section class="ticket-panel" id="tickets">
-          <div class="panel-head"><div><h2>Recent tickets</h2><p class="subtle">A quick look at what needs your attention.</p></div><button class="link-button" id="clear-filters">View all tickets <span>→</span></button></div>
-          <div class="toolbar"><div class="tabs" role="tablist"><button class="tab selected" data-tab="all">All <span id="count-all">12</span></button><button class="tab" data-tab="open">Open <span id="count-open">8</span></button><button class="tab" data-tab="pending">Pending <span id="count-pending">3</span></button><button class="tab" data-tab="closed">Closed <span id="count-closed">1</span></button></div><div class="tools"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search tickets" /></label><button class="filter-chip" id="filter-help">☷ &nbsp;Filter</button></div></div>
-          <div class="table-wrap"><table><thead><tr><th class="check"><input type="checkbox" aria-label="Select all" /></th><th>SUBJECT</th><th>REQUESTER</th><th>STATUS</th><th>PRIORITY</th><th>ASSIGNEE</th><th>UPDATED</th><th></th></tr></thead><tbody id="ticket-rows"></tbody></table></div>
-          <div class="table-bottom"><span id="result-count">Showing 5 of 12 tickets</span><div class="pager"><button disabled>← Previous</button><button class="page-active">1</button><button>2</button><button>3</button><button>Next →</button></div></div>
+
+        <section class="metric-grid" aria-label="Ticket summary">
+          <article class="metric-card"><div class="metric-top"><span class="metric-label">Total tickets</span><span class="metric-symbol total-symbol">▤</span></div><div class="metric-bottom"><strong id="metric-total">12</strong><span class="metric-caption">Across all requests</span></div><div class="metric-foot"><span class="metric-trend" id="metric-total-share">100%</span><span>of this workspace</span></div></article>
+          <article class="metric-card"><div class="metric-top"><span class="metric-label">Open tickets</span><span class="metric-symbol open-symbol">◷</span></div><div class="metric-bottom"><strong id="metric-open">8</strong><span class="metric-caption">Need a response</span></div><div class="metric-foot"><span class="metric-trend positive" id="metric-open-share">67%</span><span>of all tickets</span></div></article>
+          <article class="metric-card"><div class="metric-top"><span class="metric-label">Pending tickets</span><span class="metric-symbol pending-symbol">◌</span></div><div class="metric-bottom"><strong id="metric-pending">3</strong><span class="metric-caption">Waiting on customer</span></div><div class="metric-foot"><span class="metric-trend neutral" id="metric-pending-share">25%</span><span>of all tickets</span></div></article>
+          <article class="metric-card"><div class="metric-top"><span class="metric-label">Closed tickets</span><span class="metric-symbol closed-symbol">✓</span></div><div class="metric-bottom"><strong id="metric-closed">1</strong><span class="metric-caption">Resolved requests</span></div><div class="metric-foot"><span class="metric-trend positive" id="metric-closed-share">8%</span><span>of all tickets</span></div></article>
         </section>
-        <footer class="footer"><span>Book Ticket <span class="connection-state" id="connection-state"><i></i>Local demo</span></span><span>Need a hand? <a href="#">Visit help center</a></span></footer>
+
+        <section class="analytics-grid" id="analytics" aria-label="Ticket analytics">
+          <article class="panel activity-chart-panel"><div class="panel-title-row"><div><h2>Ticket activity</h2><p>Created tickets over the last 7 days</p></div><span class="chart-period">Past 7 days</span></div><div class="chart-summary"><strong id="weekly-total">0</strong><span>tickets created</span><span class="chart-legend"><i></i>Tickets</span></div><div class="activity-chart-wrap"><svg id="activity-chart" viewBox="0 0 720 190" role="img" aria-label="Ticket activity chart for the last 7 days"></svg></div></article>
+          <article class="panel priority-panel"><div class="panel-title-row"><div><h2>Priority distribution</h2><p>Tickets by priority</p></div><button class="quiet-icon" id="priority-details" aria-label="View urgent tickets">↗</button></div><div class="priority-chart-body"><div class="donut-wrap"><div class="donut-chart" id="priority-donut"><div class="donut-center"><strong id="priority-total">12</strong><span>tickets</span></div></div></div><div class="priority-legend" id="priority-legend"></div></div></article>
+        </section>
+
+        <section class="panel ticket-panel" id="tickets">
+          <div class="ticket-panel-heading"><div><h2>Tickets</h2><p>Manage and follow up on customer requests.</p></div><div class="ticket-heading-actions"><span class="connection-state" id="connection-state"><i></i>Local demo</span><button class="button secondary-button" id="export-button">↧ Export</button></div></div>
+          <div class="ticket-toolbar">
+            <div class="ticket-tabs" role="tablist" aria-label="Ticket status"><button class="ticket-tab selected" data-status-tab="all" role="tab" aria-selected="true">All <span id="tab-total">12</span></button><button class="ticket-tab" data-status-tab="Open" role="tab" aria-selected="false">Open <span id="tab-open">8</span></button><button class="ticket-tab" data-status-tab="Pending" role="tab" aria-selected="false">Pending <span id="tab-pending">3</span></button><button class="ticket-tab" data-status-tab="Closed" role="tab" aria-selected="false">Closed <span id="tab-closed">1</span></button></div>
+            <div class="filter-controls">
+              <label class="search-field"><span>⌕</span><input id="ticket-search" type="search" placeholder="Search tickets" aria-label="Search tickets" /></label>
+              <label class="select-filter"><span>Status</span><select id="status-filter" aria-label="Filter by status"><option value="all">All statuses</option><option>Open</option><option>Pending</option><option>Closed</option></select></label>
+              <label class="select-filter"><span>Priority</span><select id="priority-filter" aria-label="Filter by priority"><option value="all">All priorities</option><option>Urgent</option><option>High</option><option>Normal</option><option>Low</option></select></label>
+              <label class="select-filter category-filter"><span>Category</span><select id="category-filter" aria-label="Filter by category"><option value="all">All categories</option><option value="billing">Billing</option><option value="bug">Bug report</option><option value="account">Account</option><option value="feature">Feature request</option></select></label>
+              <label class="select-filter sort-filter"><span>Sort</span><select id="sort-filter" aria-label="Sort tickets"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="priority">Priority</option><option value="subject">Subject A–Z</option></select></label>
+            </div>
+          </div>
+          <div class="bulk-toolbar hidden" id="bulk-toolbar"><span><strong id="selected-count">0</strong> selected</span><label><span class="sr-only">Bulk action</span><select id="bulk-action"><option value="">Bulk actions</option><option value="status:Open">Set status: Open</option><option value="status:Pending">Set status: Pending</option><option value="status:Closed">Set status: Closed</option><option value="priority:Urgent">Set priority: Urgent</option><option value="priority:High">Set priority: High</option><option value="priority:Normal">Set priority: Normal</option><option value="priority:Low">Set priority: Low</option><option value="delete">Delete selected</option></select></label><button class="text-button" id="clear-selection">Clear selection</button></div>
+          <div class="table-scroll"><table class="ticket-table"><thead><tr><th class="checkbox-column"><input type="checkbox" id="select-page" aria-label="Select tickets on this page" /></th><th>SUBJECT</th><th>REQUESTER</th><th>CATEGORY</th><th>STATUS</th><th>PRIORITY</th><th>ASSIGNEE</th><th>UPDATED</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="ticket-rows"></tbody></table><div class="empty-state hidden" id="empty-state"><span class="empty-icon">⌕</span><h3>No tickets found</h3><p>Try adjusting your search or filters.</p><button class="button secondary-button" id="reset-filters">Clear filters</button></div><div class="loading-state hidden" id="loading-state"><span class="spinner"></span><span>Loading tickets…</span></div></div>
+          <div class="table-footer"><span id="result-count">Showing 6 of 12 tickets</span><div class="pagination"><button id="previous-page" aria-label="Previous page">←</button><span id="page-label">Page 1 of 1</span><button id="next-page" aria-label="Next page">→</button></div><label class="page-size">Rows <select id="page-size"><option>6</option><option>10</option><option>20</option></select></label></div>
+        </section>
+
+        <section class="panel recent-activity-panel" id="recent-activity"><div class="panel-title-row"><div><h2>Recent activity</h2><p>Latest updates from your support team.</p></div><button class="text-button" id="clear-activity">Clear activity</button></div><div class="activity-list" id="activity-list"></div></section>
+        <footer class="page-footer"><span>Book Ticket <span class="footer-status">Support workspace</span></span><span>Northstar Studio</span></footer>
       </div>
     </main>
   </div>
 
-  <dialog id="create-dialog"><form id="create-form" class="dialog-card"><header class="dialog-heading"><div><p class="eyebrow">NEW CONVERSATION</p><h2>Create a ticket</h2></div><button type="button" class="close" data-close="create-dialog" aria-label="Close">×</button></header><label>Subject<input name="subject" required placeholder="What does the customer need help with?" /></label><div class="form-grid"><label>Requester<input name="requester" required placeholder="Name or email" /></label><label>Priority<select name="priority"><option>Normal</option><option>Urgent</option><option>High</option><option>Low</option></select></label></div><label>Description<textarea name="description" rows="4" placeholder="Add context for your team..."></textarea></label><div class="dialog-actions"><button type="button" class="button secondary" data-close="create-dialog">Cancel</button><button class="button primary" type="submit">Create ticket</button></div></form></dialog>
-  <dialog id="detail-dialog"><section class="detail-card"><header class="dialog-heading"><div><p class="eyebrow" id="detail-id">TICKET</p><h2 id="detail-title">Ticket</h2></div><button type="button" class="close" data-close="detail-dialog" aria-label="Close">×</button></header><div class="detail-controls"><label>Status<select id="detail-status"><option>Open</option><option>Pending</option><option>Closed</option></select></label><label>Assignee<select id="detail-assignee"><option>Jordan Lee</option><option>Alex Morgan</option><option>Sam Kim</option></select></label></div><div class="requester-card" id="detail-requester"></div><div class="description-block"><h3>Description</h3><p id="detail-description"></p></div><section class="conversation"><h3>Conversation <small id="comment-count"></small></h3><div id="comment-list"></div></section><form id="comment-form" class="reply-form"><label for="comment-input">Add a reply</label><textarea id="comment-input" rows="3" required placeholder="Write a reply..."></textarea><div class="reply-actions"><span>Replies are saved in this browser</span><button class="button primary" type="submit">Send reply</button></div></form></section></dialog>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog class="modal" id="ticket-modal"><form class="modal-card" id="ticket-form"><header class="modal-header"><div><p class="eyebrow" id="form-eyebrow">NEW REQUEST</p><h2 id="form-title">Create a ticket</h2></div><button class="close-button" type="button" data-close="ticket-modal" aria-label="Close dialog">×</button></header><label class="form-field">Subject<input name="subject" required maxlength="120" placeholder="What does the customer need help with?" /></label><div class="form-grid"><label class="form-field">Requester<input name="requester" required maxlength="80" placeholder="Name or email" /></label><label class="form-field">Category<select name="category"><option value="account">Account</option><option value="billing">Billing</option><option value="bug">Bug report</option><option value="feature">Feature request</option></select></label></div><div class="form-grid"><label class="form-field">Priority<select name="priority"><option>Normal</option><option>Urgent</option><option>High</option><option>Low</option></select></label><label class="form-field">Assignee<select name="assignee"><option>Jordan Lee</option><option>Alex Morgan</option><option>Sam Kim</option></select></label></div><label class="form-field">Description<textarea name="description" rows="4" maxlength="3000" placeholder="Add context for your team…"></textarea></label><p class="form-error hidden" id="form-error" role="alert"></p><div class="modal-actions"><button class="button secondary-button" type="button" data-close="ticket-modal">Cancel</button><button class="button primary-button" type="submit">Save ticket</button></div></form></dialog>
+
+  <dialog class="modal detail-modal" id="detail-modal"><section class="modal-card detail-card"><header class="modal-header"><div><p class="eyebrow" id="detail-id">TICKET</p><h2 id="detail-title">Ticket title</h2></div><button class="close-button" type="button" data-close="detail-modal" aria-label="Close dialog">×</button></header><div class="detail-actions"><div class="detail-selects"><label>Status<select id="detail-status"><option>Open</option><option>Pending</option><option>Closed</option></select></label><label>Priority<select id="detail-priority"><option>Urgent</option><option>High</option><option>Normal</option><option>Low</option></select></label><label>Assignee<select id="detail-assignee"><option>Jordan Lee</option><option>Alex Morgan</option><option>Sam Kim</option></select></label></div><div class="detail-buttons"><button class="button secondary-button" id="edit-ticket-button">Edit ticket</button><button class="button danger-outline" id="delete-ticket-button">Delete</button></div></div><div class="detail-requester" id="detail-requester"></div><section class="detail-description"><h3>Description</h3><p id="detail-description-text"></p></section><section class="conversation"><h3>Conversation <span id="comment-count"></span></h3><div id="comment-list"></div></section><form class="reply-form" id="comment-form"><label for="comment-input">Add a reply</label><textarea id="comment-input" rows="3" maxlength="5000" required placeholder="Write a reply…"></textarea><div class="reply-footer"><span>Replies are visible to your team.</span><button class="button primary-button" type="submit">Send reply</button></div></form></section></dialog>
+
+  <dialog class="modal confirm-modal" id="confirm-modal"><section class="modal-card"><div class="confirm-mark">!</div><h2 id="confirm-title">Delete ticket?</h2><p id="confirm-message">This action cannot be undone.</p><div class="modal-actions"><button class="button secondary-button" type="button" data-close="confirm-modal">Cancel</button><button class="button danger-button" id="confirm-action" type="button">Delete</button></div></section></dialog>
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
   <script src="app.js"></script>
 </body>
 </html>
