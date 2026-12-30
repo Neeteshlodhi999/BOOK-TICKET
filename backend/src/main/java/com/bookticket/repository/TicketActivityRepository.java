@@ -7,5 +7,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface TicketActivityRepository extends JpaRepository<TicketActivity, Long> {
 
-    List<TicketActivity> findByTicketOrderByCreatedAtDesc(Ticket ticket);
+    List<TicketActivity> findByTicketOrderByCreatedAtAsc(Ticket ticket);
+
+    List<TicketActivity> findTop10ByOrderByCreatedAtDesc();
+
+    List<TicketActivity> findTop10ByTicketAssignedToOrderByCreatedAtDesc(com.bookticket.entity.User assignedTo);
+
+    void deleteAllByTicket(Ticket ticket);
 }

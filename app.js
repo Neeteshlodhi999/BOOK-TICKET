@@ -1,5 +1,3 @@
-const STORAGE_KEY = 'book-ticket-tickets';
-const ACTIVITY_KEY = 'book-ticket-activity';
 const PAGE_SIZE_DEFAULT = 6;
 const TEAM = {
   'Jordan Lee': { initials: 'JL', color: 'mint' },
@@ -12,36 +10,12 @@ const PRIORITY_RANK = { Urgent: 0, High: 1, Normal: 2, Low: 3 };
 const CATEGORY_NAMES = { account: 'Account', billing: 'Billing', bug: 'Bug report', feature: 'Feature request' };
 const CATEGORY_GLYPHS = { account: ['⌑', 'glyph-violet'], billing: ['＄', 'glyph-amber'], bug: ['⌘', 'glyph-blue'], feature: ['✦', 'glyph-green'] };
 
-const seededTickets = [
-  { id: 'RL-2048', subject: 'Unable to reset my password', requester: 'Olivia Rhye', initials: 'OR', color: 'peach', status: 'Open', priority: 'Urgent', assignee: 'Jordan Lee', category: 'account', description: 'I tried the password reset link, but it expired before I could finish. Could you send a new one?', age: 0.08 },
-  { id: 'RL-2047', subject: 'Question about my latest invoice', requester: 'Phoenix Baker', initials: 'PB', color: 'lilac', status: 'Open', priority: 'High', assignee: 'Alex Morgan', category: 'billing', description: 'I need help understanding the additional charge on my latest invoice.', age: 0.3 },
-  { id: 'RL-2046', subject: 'App crashes when uploading files', requester: 'Lana Steiner', initials: 'LS', color: 'blue', status: 'Pending', priority: 'High', assignee: 'Sam Kim', category: 'bug', description: 'The app closes whenever I upload a large file. It happens on every attempt.', age: 1 },
-  { id: 'RL-2045', subject: 'Can I change my subscription plan?', requester: 'Demi Wilkinson', initials: 'DW', color: 'mint', status: 'Open', priority: 'Normal', assignee: 'Jordan Lee', category: 'billing', description: 'I would like to move to the annual plan. Please let me know how to do that.', age: 5 },
-  { id: 'RL-2044', subject: 'Feature request: dark mode', requester: 'Candice Wu', initials: 'CW', color: 'peach', status: 'Pending', priority: 'Low', assignee: 'Alex Morgan', category: 'feature', description: 'A dark theme would make the dashboard easier to use in the evening.', age: 8 },
-  { id: 'RL-2043', subject: 'Export report is missing columns', requester: 'Natali Craig', initials: 'NC', color: 'lilac', status: 'Closed', priority: 'Normal', assignee: 'Sam Kim', category: 'bug', description: 'The CSV export is missing the owner and created date columns.', age: 25 },
-  { id: 'RL-2042', subject: 'Two-factor code not arriving', requester: 'Drew Cano', initials: 'DC', color: 'blue', status: 'Open', priority: 'Urgent', assignee: 'Jordan Lee', category: 'account', description: 'I cannot sign in because the two-factor verification code never arrives.', age: 30 },
-  { id: 'RL-2041', subject: 'Update the email on my account', requester: 'Andi Lane', initials: 'AL', color: 'mint', status: 'Pending', priority: 'Low', assignee: 'Alex Morgan', category: 'account', description: 'Please change the email address associated with my account.', age: 47 },
-  { id: 'RL-2040', subject: 'Payment was charged twice', requester: 'Kate Morrison', initials: 'KM', color: 'peach', status: 'Open', priority: 'High', assignee: 'Sam Kim', category: 'billing', description: 'I see two identical charges for this month on my card statement.', age: 52 },
-  { id: 'RL-2039', subject: 'Invite link has expired', requester: 'Abraham W', initials: 'AW', color: 'lilac', status: 'Open', priority: 'Normal', assignee: 'Jordan Lee', category: 'account', description: 'The invitation link for my teammate says it has expired.', age: 74 },
-  { id: 'RL-2038', subject: 'Dashboard takes a long time to load', requester: 'Eleanor Pena', initials: 'EP', color: 'blue', status: 'Open', priority: 'Normal', assignee: 'Sam Kim', category: 'bug', description: 'The dashboard takes more than a minute to load most mornings.', age: 110 },
-  { id: 'RL-2037', subject: 'Requesting a copy of my data', requester: 'Robert Fox', initials: 'RF', color: 'mint', status: 'Open', priority: 'Low', assignee: 'Alex Morgan', category: 'account', description: 'Please provide a downloadable copy of the information in my account.', age: 145 }
-];
-
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const validColor = value => ['mint', 'peach', 'lilac', 'blue', 'rose'].includes(value) ? value : 'blue';
 const nowIso = () => new Date().toISOString();
 const daysAgoIso = days => new Date(Date.now() - days * 86400000).toISOString();
-
-function readStorage(key, fallback) {
-  try {
-    const value = JSON.parse(localStorage.getItem(key));
-    return value ?? fallback;
-  } catch {
-    return fallback;
-  }
-}
 
 function normalizeTicket(ticket, index = 0) {
   const createdAt = ticket.createdAt || daysAgoIso(((index * 2) % 7) + 0.1);
@@ -58,18 +32,8 @@ function normalizeTicket(ticket, index = 0) {
   };
 }
 
-let tickets = readStorage(STORAGE_KEY, null);
-if (!Array.isArray(tickets) || tickets.length === 0) tickets = seededTickets.map(({ age, ...ticket }, index) => ({ ...ticket, createdAt: daysAgoIso(age), updatedAt: daysAgoIso(age), comments: [] }));
-tickets = tickets.map(normalizeTicket);
-let activityLog = readStorage(ACTIVITY_KEY, null);
-if (!Array.isArray(activityLog)) {
-  activityLog = [
-    { id: 'seed-1', actor: 'Jordan Lee', type: 'replied', ticketId: 'RL-2048', subject: 'Unable to reset my password', createdAt: daysAgoIso(0.04) },
-    { id: 'seed-2', actor: 'Alex Morgan', type: 'assigned', ticketId: 'RL-2047', subject: 'Question about my latest invoice', createdAt: daysAgoIso(0.2) },
-    { id: 'seed-3', actor: 'Sam Kim', type: 'updated', ticketId: 'RL-2046', subject: 'App crashes when uploading files', createdAt: daysAgoIso(0.7) },
-    { id: 'seed-4', actor: 'Jamie Davis', type: 'created', ticketId: 'RL-2045', subject: 'Can I change my subscription plan?', createdAt: daysAgoIso(1.1) }
-  ];
-}
+let tickets = [];
+let activityLog = [];
 
 let apiAvailable = false;
 let currentPage = 1;
@@ -82,12 +46,7 @@ let activeFilter = { nav: '', assignee: '', priority: '' };
 const toastRegion = $('#toast-region');
 
 function persistState() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(tickets));
-    localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activityLog));
-  } catch {
-    showToast('Browser storage is unavailable. Your changes may not persist.', 'error');
-  }
+  // Ticket, comment, activity, and dashboard persistence is handled by Spring Boot/MySQL.
 }
 
 function setApiState(connected) {
@@ -417,18 +376,52 @@ async function updateTicket(ticket, changes, activityDetail = '') {
   renderDashboard();
 }
 
-function downloadCsv() {
-  const rows = [['Ticket', 'Subject', 'Requester', 'Category', 'Status', 'Priority', 'Assignee', 'Created', 'Description'], ...getFilteredTickets().map(ticket => [ticket.id, ticket.subject, ticket.requester, CATEGORY_NAMES[ticket.category], ticket.status, ticket.priority, ticket.assignee, formatDate(ticket.createdAt, { year: 'numeric', month: '2-digit', day: '2-digit' }), ticket.description])];
-  const csv = rows.map(row => row.map(value => `"${String(value ?? '').replaceAll('"', '""')}"`).join(',')).join('\r\n');
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `book-ticket-export-${new Date().toISOString().slice(0, 10)}.csv`;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  showToast('Ticket export downloaded');
+async function downloadCsv() {
+  const exportPageSize = 100;
+  const exportQuery = new URLSearchParams(queryString(0, exportPageSize));
+  const csvHeaders = ['Ticket', 'Subject', 'Requester', 'Category', 'Status', 'Priority', 'Assignee', 'Created', 'Description'];
+
+  try {
+    const firstPage = await apiGet(`/tickets?${exportQuery.toString()}`);
+    const totalPages = Math.max(0, Number(firstPage.totalPages) || 0);
+    const pages = [firstPage];
+
+    for (let page = 1; page < totalPages; page++) {
+      exportQuery.set('page', String(page));
+      pages.push(await apiGet(`/tickets?${exportQuery.toString()}`));
+    }
+
+    const uniqueTickets = new Map();
+    for (const page of pages) {
+      for (const ticket of page.tickets || []) {
+        if (ticket?.id !== undefined && ticket?.id !== null) uniqueTickets.set(String(ticket.id), ticket);
+      }
+    }
+
+    const csvRows = [csvHeaders, ...[...uniqueTickets.values()].map(ticket => [
+      `#${ticket.id}`,
+      ticket.subject,
+      ticket.requesterName || 'Requester',
+      ticket.category,
+      toTitle(ticket.status),
+      toTitle(ticket.priority),
+      ticket.assignedToName || 'Unassigned',
+      formatDate(ticket.createdAt, { year: 'numeric', month: '2-digit', day: '2-digit' }),
+      ticket.description
+    ])];
+    const csv = csvRows.map(row => row.map(value => `"${String(value ?? '').replaceAll('"', '""')}"`).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `book-ticket-export-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(uniqueTickets.size ? `Exported ${uniqueTickets.size} ticket${uniqueTickets.size === 1 ? '' : 's'}` : 'No tickets match these filters. Empty CSV downloaded.');
+  } catch (error) {
+    showToast(error.message || 'Unable to export tickets. Please try again.', 'error');
+  }
 }
 
 function togglePopover(kind) {
@@ -451,13 +444,21 @@ function setPageFromHash() {
   $('#breadcrumb-page').textContent = current === 'tickets' ? 'Tickets' : current === 'analytics' ? 'Reports' : 'Overview';
 }
 
+function setMobileNavigation(open) {
+  const sidebar = $('#sidebar');
+  const toggle = $('#mobile-menu');
+  sidebar.classList.toggle('mobile-open', open);
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+}
+
 function bindEvents() {
   $('#new-ticket-button').addEventListener('click', () => openTicketForm());
   $('#ticket-search').addEventListener('input', () => { currentPage = 1; renderTickets(); });
   ['status-filter', 'priority-filter', 'category-filter', 'sort-filter'].forEach(id => $(`#${id}`).addEventListener('change', () => {
     currentPage = 1;
     if (id === 'status-filter') setSelectedTab($(`#${id}`).value);
-    renderTickets();
+    renderBackendTickets();
   }));
   $('#page-size').addEventListener('change', event => { pageSize = Number(event.target.value) || PAGE_SIZE_DEFAULT; currentPage = 1; renderTickets(); });
   $('#previous-page').addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderTickets(); } });
@@ -634,9 +635,9 @@ function bindEvents() {
   document.addEventListener('click', event => {
     if (!event.target.closest('#top-popover, #notifications-button, #user-chip, #profile-menu')) $('#top-popover').classList.add('hidden');
     if (!event.target.closest('.row-actions')) $$('.row-menu').forEach(menu => { menu.classList.add('hidden'); menu.previousElementSibling?.setAttribute('aria-expanded', 'false'); });
-    if (window.innerWidth <= 520 && !event.target.closest('#sidebar, #mobile-menu')) $('#sidebar').classList.remove('mobile-open');
+    if (window.innerWidth <= 520 && !event.target.closest('#sidebar, #mobile-menu')) setMobileNavigation(false);
   });
-  $('#mobile-menu').addEventListener('click', event => { event.stopPropagation(); $('#sidebar').classList.toggle('mobile-open'); });
+  $('#mobile-menu').addEventListener('click', event => { event.stopPropagation(); setMobileNavigation(!$('#sidebar').classList.contains('mobile-open')); });
   $$('[data-close]').forEach(button => button.addEventListener('click', () => document.getElementById(button.dataset.close).close()));
   $$('.modal').forEach(dialog => dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); }));
   window.addEventListener('hashchange', setPageFromHash);
@@ -652,4 +653,449 @@ function initialize() {
   loadRemoteTickets();
 }
 
-initialize();
+
+// Module 8: Spring Boot integration. Session storage is used only for the JWT
+// and non-sensitive display details; tickets, comments, activity, and metrics
+// are always read from the backend database.
+const API_BASE_URL = window.BOOK_TICKET_API_BASE || 'http://localhost:8080/api';
+const AUTH_STORAGE_KEY = 'book-ticket-auth';
+let authSession = readSession();
+let ticketPage = { page: 0, size: PAGE_SIZE_DEFAULT, totalRecords: 0, totalPages: 0, hasNext: false, hasPrevious: false };
+let dashboardStatistics = null;
+let searchDebounceId = null;
+let ticketRequestSequence = 0;
+let registering = false;
+
+function readSession() {
+  try { return JSON.parse(sessionStorage.getItem(AUTH_STORAGE_KEY)) || null; } catch { return null; }
+}
+
+function saveSession(response) {
+  authSession = { token: response.accessToken, userId: response.userId, fullName: response.fullName, email: response.email, role: response.role };
+  sessionStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authSession));
+}
+
+function clearSession() {
+  authSession = null;
+  sessionStorage.removeItem(AUTH_STORAGE_KEY);
+  resetBackendView();
+}
+
+function apiErrorMessage(data, fallback) {
+  if (data?.fields) return Object.values(data.fields).join(' ');
+  return data?.message || data?.error || fallback;
+}
+
+async function api(method, path, body) {
+  const headers = { Accept: 'application/json' };
+  const publicAuthRequest = path === '/auth/login' || path === '/auth/register';
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (authSession?.token && !publicAuthRequest) headers.Authorization = `Bearer ${authSession.token}`;
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  } catch {
+    throw new Error('Unable to reach the Spring Boot backend. Start it on port 8080 and try again.');
+  }
+  if (response.status === 204) return null;
+  const data = await response.json().catch(() => ({}));
+  if (response.status === 401 && !publicAuthRequest) {
+    clearSession();
+    showAuthDialog();
+    throw new Error('Your session has expired. Please sign in again.');
+  }
+  if (!response.ok) throw new Error(apiErrorMessage(data, `Request failed (${response.status}).`));
+  return data;
+}
+
+const apiGet = path => api('GET', path);
+const apiPost = (path, body) => api('POST', path, body);
+const apiPut = (path, body) => api('PUT', path, body);
+const apiPatch = (path, body) => api('PATCH', path, body);
+const apiDelete = path => api('DELETE', path);
+
+function toTitle(value) { return String(value || '').toLowerCase().replace(/\b\w/g, char => char.toUpperCase()); }
+function initials(name) { return String(name || 'Unassigned').split(/\s+/).slice(0, 2).map(word => word[0] || '').join('').toUpperCase() || '—'; }
+function categoryKey(value) {
+  const normalized = String(value || 'account').toLowerCase();
+  if (normalized.includes('bill')) return 'billing';
+  if (normalized.includes('bug')) return 'bug';
+  if (normalized.includes('feature')) return 'feature';
+  return 'account';
+}
+function normalizeApiTicket(ticket) {
+  return {
+    ...ticket,
+    apiId: ticket.id,
+    id: `#${ticket.id}`,
+    requester: ticket.requesterName || 'Requester',
+    initials: initials(ticket.requesterName), color: 'blue',
+    assignee: ticket.assignedToName || 'Unassigned',
+    category: categoryKey(ticket.category),
+    status: toTitle(ticket.status), priority: toTitle(ticket.priority),
+    comments: []
+  };
+}
+function enumValue(value) { return String(value || '').toUpperCase(); }
+function selectedValue(id) { const value = $(`#${id}`).value; return value === 'all' ? null : value; }
+function currentAssigneeId() { return activeFilter.assignee || null; }
+function queryString(page = currentPage, size = pageSize) {
+  const sortMap = { newest: ['createdAt', 'DESC'], oldest: ['createdAt', 'ASC'], priority: ['priority', 'DESC'], subject: ['subject', 'ASC'] };
+  const [sortBy, sortDirection] = sortMap[$('#sort-filter').value] || sortMap.newest;
+  const params = new URLSearchParams({ page: String(page), size: String(size), sortBy, sortDirection });
+  const search = $('#ticket-search').value.trim();
+  const status = selectedValue('status-filter'); const priority = selectedValue('priority-filter'); const category = selectedValue('category-filter');
+  if (search) params.set('search', search);
+  if (status) params.set('status', enumValue(status));
+  if (priority) params.set('priority', enumValue(priority));
+  if (category) params.set('category', category);
+  if (currentAssigneeId()) params.set('assignedTo', currentAssigneeId());
+  return params.toString();
+}
+
+function normalizeTicketPage(response, requestedPage) {
+  const totalRecords = Math.max(0, Number(response.totalRecords) || 0);
+  const totalPages = Math.max(0, Number(response.totalPages) || 0);
+  const responsePage = Number.isInteger(response.page) ? response.page : requestedPage;
+  return {
+    totalRecords,
+    totalPages,
+    page: totalRecords > 0 && totalPages > 0 ? Math.min(Math.max(0, responsePage), totalPages - 1) : 0,
+    needsRefetch: totalRecords > 0 && totalPages > 0 && (requestedPage >= totalPages || responsePage >= totalPages)
+  };
+}
+
+function getTicketPaginationControls(pageInfo) {
+  const totalRecords = Math.max(0, Number(pageInfo.totalRecords) || 0);
+  const totalPages = Math.max(0, Number(pageInfo.totalPages) || 0);
+  const hasPages = totalRecords > 0 && totalPages > 0;
+  const page = hasPages ? Math.min(Math.max(0, Number(pageInfo.page) || 0), totalPages - 1) : 0;
+  return {
+    page,
+    hasPages,
+    label: hasPages ? `Page ${page + 1} of ${totalPages}` : 'No results',
+    previousDisabled: !hasPages || page === 0,
+    nextDisabled: !hasPages || page + 1 >= totalPages
+  };
+}
+
+async function loadTickets(allowOutOfRangeRefetch = true) {
+  const requestSequence = ++ticketRequestSequence;
+  const requestedPage = currentPage;
+  $('#loading-state').classList.remove('hidden');
+  try {
+    const response = await apiGet(`/tickets?${queryString()}`);
+    if (requestSequence !== ticketRequestSequence) return;
+    setBackendConnection('API connected', true);
+    const pageMetadata = normalizeTicketPage(response, requestedPage);
+    if (pageMetadata.needsRefetch && allowOutOfRangeRefetch) {
+      currentPage = pageMetadata.totalPages - 1;
+      return await loadTickets(false);
+    }
+    currentPage = pageMetadata.page;
+    tickets = (response.tickets || []).map(normalizeApiTicket);
+    ticketPage = {
+      ...response,
+      page: currentPage,
+      size: Math.max(1, Number(response.size) || pageSize),
+      totalRecords: pageMetadata.totalRecords,
+      totalPages: pageMetadata.totalPages,
+      hasPrevious: pageMetadata.totalRecords > 0 && currentPage > 0,
+      hasNext: pageMetadata.totalRecords > 0 && currentPage + 1 < pageMetadata.totalPages
+    };
+    selectedTicketIds = new Set([...selectedTicketIds].filter(id => tickets.some(ticket => String(ticket.apiId) === String(id))));
+    renderBackendTickets();
+  } catch (error) {
+    if (requestSequence !== ticketRequestSequence) return;
+    if (authSession?.token) setBackendConnection('API unavailable', false);
+    showToast(error.message, 'error');
+  }
+  finally {
+    if (requestSequence === ticketRequestSequence) $('#loading-state').classList.add('hidden');
+  }
+}
+
+async function loadDashboard() {
+  try {
+    dashboardStatistics = await apiGet('/dashboard/statistics');
+    renderBackendMetrics(); renderBackendActivity();
+  } catch (error) { showToast(error.message, 'error'); }
+}
+
+function renderBackendMetrics() {
+  const data = dashboardStatistics || { totalTickets: 0, openTickets: 0, pendingTickets: 0, closedTickets: 0, priorityStatistics: {}, ticketCreationTrend: [] };
+  const total = data.totalTickets || 0;
+  $('#metric-total').textContent = total; $('#metric-open').textContent = data.openTickets || 0; $('#metric-pending').textContent = data.pendingTickets || 0; $('#metric-closed').textContent = data.closedTickets || 0;
+  const share = value => `${total ? Math.round(value / total * 100) : 0}%`;
+  $('#metric-total-share').textContent = total ? '100%' : '0%'; $('#metric-open-share').textContent = share(data.openTickets); $('#metric-pending-share').textContent = share(data.pendingTickets); $('#metric-closed-share').textContent = share(data.closedTickets);
+  $('#nav-total').textContent = total; $('#nav-open').textContent = data.openTickets || 0; $('#tab-total').textContent = total; $('#tab-open').textContent = data.openTickets || 0; $('#tab-pending').textContent = data.pendingTickets || 0; $('#tab-closed').textContent = data.closedTickets || 0;
+  renderBackendActivityChart(data.ticketCreationTrend || []); renderBackendPriorityChart(data.priorityStatistics || {}, total);
+}
+
+function renderBackendActivityChart(trend) {
+  const svg = $('#activity-chart'); const width = 720, height = 190, left = 35, right = 10, top = 11, bottom = 27;
+  const counts = trend.map(point => point.count || 0); const total = counts.reduce((sum, count) => sum + count, 0); $('#weekly-total').textContent = total;
+  const maxValue = Math.max(4, ...counts); const chartHeight = height - top - bottom; const chartWidth = width - left - right;
+  const points = counts.map((value, index) => ({ x: left + (chartWidth / Math.max(1, counts.length - 1)) * index, y: top + chartHeight - (value / maxValue) * chartHeight, value }));
+  if (!points.length) { svg.innerHTML = ''; return; }
+  const linePath = points.map((point, index) => `${index ? 'L' : 'M'} ${point.x} ${point.y}`).join(' '); const areaPath = `${linePath} L ${points.at(-1).x} ${height - bottom} L ${points[0].x} ${height - bottom} Z`;
+  const labels = trend.map(point => formatDate(`${point.date}T00:00:00`, { weekday: 'short' }));
+  const grid = [0, .5, 1].map(fraction => { const y = top + chartHeight * fraction; return `<line class="chart-gridline" x1="${left}" y1="${y}" x2="${width - right}" y2="${y}"/><text class="chart-axis-label" x="0" y="${y + 3}">${Math.round(maxValue * (1 - fraction))}</text>`; }).join('');
+  const labelsHtml = points.map((point, index) => `<text class="chart-axis-label" text-anchor="middle" x="${point.x}" y="${height - 7}">${labels[index]}</text>`).join('');
+  svg.innerHTML = `<defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#6975dc" stop-opacity=".17"/><stop offset="100%" stop-color="#6975dc" stop-opacity="0"/></linearGradient></defs>${grid}<path class="chart-area" d="${areaPath}"/><path class="chart-line" d="${linePath}"/>${points.map(point => `<circle class="chart-point" cx="${point.x}" cy="${point.y}" r="3.2"><title>${point.value} tickets</title></circle>`).join('')}${labelsHtml}`;
+}
+
+function renderBackendPriorityChart(statistics = {}, total = 0) {
+  const colors = { urgent: '#c74e58', high: '#d99a45', normal: '#6775d6', low: '#81a3ce' }; const ordered = ['urgent', 'high', 'normal', 'low'];
+  let position = 0; const stops = ordered.map(key => { const next = total ? position + ((statistics[key] || 0) / total * 100) : position; const stop = `${colors[key]} ${position}% ${next}%`; position = next; return stop; });
+  $('#priority-total').textContent = total; $('#priority-donut').style.background = total ? `conic-gradient(${stops.join(',')})` : '#e8ebf1';
+  $('#priority-legend').innerHTML = ordered.map(key => `<div class="priority-legend-item"><i style="background:${colors[key]}"></i><span>${toTitle(key)}</span><strong>${statistics[key] || 0}</strong></div>`).join('');
+}
+
+function renderBackendTickets() {
+  const rows = $('#ticket-rows');
+  rows.innerHTML = tickets.map(ticket => {
+    const [glyph, glyphClass] = categoryGlyph(ticket.category); const disabledDelete = authSession?.role !== 'ADMIN' ? 'hidden' : '';
+    return `<tr><td><input type="checkbox" data-select-ticket="${ticket.apiId}" ${selectedTicketIds.has(String(ticket.apiId)) ? 'checked' : ''}></td><td><div class="subject-cell"><span class="subject-glyph ${glyphClass}">${glyph}</span><button class="ticket-subject" data-action="open" data-ticket-id="${ticket.apiId}">${escapeHtml(ticket.subject)}<span class="ticket-key">${escapeHtml(ticket.id)}</span></button></div></td><td><div class="requester-cell"><span class="avatar ${ticket.color}">${escapeHtml(ticket.initials)}</span><span>${escapeHtml(ticket.requester)}</span></div></td><td><span class="category-pill">${escapeHtml(CATEGORY_NAMES[ticket.category])}</span></td><td><span class="status-badge ${statusClass(ticket.status)}">${escapeHtml(ticket.status)}</span></td><td><span class="priority-label priority-${ticket.priority.toLowerCase()}">${escapeHtml(ticket.priority)}</span></td><td><div class="assignee-cell"><span class="avatar mint">${escapeHtml(initials(ticket.assignee))}</span><span>${escapeHtml(ticket.assignee)}</span></div></td><td class="updated-cell">${escapeHtml(relativeTime(ticket.updatedAt))}</td><td class="row-actions"><button class="row-menu-button" data-action="menu" data-ticket-id="${ticket.apiId}" aria-label="Actions">···</button><div class="row-menu hidden"><button data-action="open" data-ticket-id="${ticket.apiId}">View details</button><button data-action="edit" data-ticket-id="${ticket.apiId}">Edit ticket</button><button class="menu-delete ${disabledDelete}" data-action="delete" data-ticket-id="${ticket.apiId}">Delete ticket</button></div></td></tr>`;
+  }).join('');
+  const empty = Number(ticketPage.totalRecords) === 0; $('#empty-state').classList.toggle('hidden', !empty);
+  const start = ticketPage.totalRecords ? ticketPage.page * ticketPage.size + 1 : 0; const end = Math.min((ticketPage.page + 1) * ticketPage.size, ticketPage.totalRecords);
+  $('#result-count').textContent = empty ? 'No tickets to show' : `Showing ${start}–${end} of ${ticketPage.totalRecords} tickets`;
+  const pagination = getTicketPaginationControls(ticketPage);
+  $('#page-label').textContent = pagination.label;
+  $('#previous-page').disabled = pagination.previousDisabled;
+  $('#next-page').disabled = pagination.nextDisabled;
+  $('#select-page').checked = tickets.length > 0 && tickets.every(ticket => selectedTicketIds.has(String(ticket.apiId))); $('#selected-count').textContent = selectedTicketIds.size; $('#bulk-toolbar').classList.toggle('hidden', selectedTicketIds.size === 0);
+}
+
+function renderBackendActivity() {
+  const activities = dashboardStatistics?.recentActivity || []; const list = $('#activity-list');
+  list.innerHTML = activities.length ? activities.slice(0, 6).map(item => `<article class="activity-item"><span class="avatar blue">${escapeHtml(initials(item.actorName))}</span><div class="activity-copy"><p><strong>${escapeHtml(item.actorName)}</strong> ${escapeHtml(item.action.toLowerCase())} <strong>#${item.ticketId}</strong> · ${escapeHtml(item.ticketSubject)}</p><time>${escapeHtml(relativeTime(item.createdAt))}</time></div></article>`).join('') : '<p class="activity-empty">No recent activity yet.</p>';
+}
+
+function activeTicket(id) { return tickets.find(ticket => String(ticket.apiId) === String(id)); }
+
+function updateProfileUi() {
+  const name = authSession?.fullName || 'Guest';
+  const role = authSession?.role === 'ADMIN' ? 'Workspace admin' : 'Support agent';
+  $$('.user-chip span:not(.avatar)').forEach(element => { if (!element.classList.contains('chevron')) element.textContent = name; });
+  $$('.profile-copy strong').forEach(element => element.textContent = name);
+  $$('.profile-copy small').forEach(element => element.textContent = role);
+  $('#user-chip').setAttribute('aria-label', `Account for ${name}`);
+  const heading = $('#overview .page-heading h1');
+  if (heading?.firstChild) heading.firstChild.textContent = `Good morning, ${name.split(/\s+/)[0]} `;
+  $$('.avatar.blue').forEach(element => { if (element.closest('#comment-list')) return; element.textContent = initials(name); });
+  const isAdmin = authSession?.role === 'ADMIN';
+  $('#new-ticket-button').classList.toggle('hidden', !isAdmin);
+  [...$('#bulk-action').options].forEach(option => {
+    if (option.value === 'delete') option.hidden = !isAdmin;
+  });
+}
+
+function setBackendConnection(label, connected = false) {
+  const badge = $('#connection-state');
+  badge.classList.toggle('connected', connected);
+  badge.innerHTML = `<i></i>${escapeHtml(label)}`;
+}
+
+function resetBackendView() {
+  ticketRequestSequence++;
+  tickets = [];
+  dashboardStatistics = null;
+  ticketPage = { page: 0, size: pageSize, totalRecords: 0, totalPages: 0, hasNext: false, hasPrevious: false };
+  currentPage = 0;
+  selectedTicketIds.clear();
+  updateProfileUi();
+  renderBackendMetrics();
+  renderBackendTickets();
+  renderBackendActivity();
+  setBackendConnection('Sign in to connect');
+}
+
+function showAuthDialog() {
+  if (!$('#auth-modal').open) $('#auth-modal').showModal();
+}
+
+function toggleAuthMode() {
+  registering = !registering;
+  $('#auth-eyebrow').textContent = registering ? 'CREATE ACCOUNT' : 'WELCOME BACK';
+  $('#auth-title').textContent = registering ? 'Create your support account' : 'Sign in to Book Ticket';
+  $('#auth-submit').textContent = registering ? 'Create account' : 'Sign in';
+  $('#auth-switch').textContent = registering ? 'I already have an account' : 'Create an account';
+  $('.auth-name').classList.toggle('hidden', !registering);
+  $('#auth-form').elements.fullName.required = registering;
+  $('#auth-form').elements.password.autocomplete = registering ? 'new-password' : 'current-password';
+  $('#auth-error').classList.add('hidden');
+}
+
+function setFormError(id, message) {
+  const field = $(id); field.textContent = message; field.classList.remove('hidden');
+}
+
+function populateAssigneeOptions(select, selectedId = null) {
+  const agents = new Map();
+  tickets.forEach(ticket => { if (ticket.assignedToId && ticket.assignedToName) agents.set(String(ticket.assignedToId), ticket.assignedToName); });
+  if (selectedId && !agents.has(String(selectedId))) agents.set(String(selectedId), activeTicket(detailTicketId)?.assignee || 'Assigned agent');
+  select.innerHTML = '<option value="">Unassigned</option>' + [...agents.entries()].map(([id, name]) => `<option value="${escapeHtml(id)}">${escapeHtml(name)}</option>`).join('');
+  select.value = selectedId == null ? '' : String(selectedId);
+}
+
+async function openBackendTicketDetails(ticketId) {
+  try {
+    const source = activeTicket(ticketId);
+    const response = await apiGet(`/tickets/${encodeURIComponent(ticketId)}`);
+    const ticket = normalizeApiTicket(response); tickets = tickets.map(item => String(item.apiId) === String(ticketId) ? ticket : item);
+    detailTicketId = ticket.apiId;
+    $('#detail-id').textContent = `#${ticket.apiId}`; $('#detail-title').textContent = ticket.subject; $('#detail-description-text').textContent = ticket.description || 'No description was provided for this ticket.';
+    $('#detail-requester').innerHTML = `<span class="avatar blue">${escapeHtml(initials(ticket.requester))}</span><span><strong>${escapeHtml(ticket.requester)}</strong><small>${escapeHtml(CATEGORY_NAMES[ticket.category])} · Created ${escapeHtml(formatDate(ticket.createdAt, { month: 'short', day: 'numeric', year: 'numeric' }))}</small></span>`;
+    $('#detail-status').value = ticket.status; $('#detail-priority').value = ticket.priority; populateAssigneeOptions($('#detail-assignee'), ticket.assignedToId);
+    const agentMode = authSession?.role !== 'ADMIN';
+    $('#detail-assignee').disabled = agentMode; $('#delete-ticket-button').classList.toggle('hidden', agentMode); $('#edit-ticket-button').classList.toggle('hidden', false);
+    $('#detail-modal').showModal();
+    await Promise.all([loadComments(ticket.apiId), loadTicketActivity(ticket.apiId)]);
+  } catch (error) { showToast(error.message, 'error'); }
+}
+
+async function loadComments(ticketId) {
+  try {
+    const comments = await apiGet(`/tickets/${encodeURIComponent(ticketId)}/comments`);
+    const ticket = activeTicket(ticketId); if (ticket) ticket.comments = comments;
+    $('#comment-count').textContent = `${comments.length} ${comments.length === 1 ? 'reply' : 'replies'}`;
+    $('#comment-list').innerHTML = comments.length ? comments.map(comment => `<article class="comment"><span class="avatar blue">${escapeHtml(initials(comment.authorName))}</span><div class="comment-body"><div class="comment-meta"><strong>${escapeHtml(comment.authorName)}</strong><time>${escapeHtml(relativeTime(comment.createdAt))}</time></div><p>${escapeHtml(comment.message)}</p></div></article>`).join('') : '<p class="comment-empty">No replies yet. Add the first reply below.</p>';
+  } catch (error) { $('#comment-list').innerHTML = `<p class="comment-empty">${escapeHtml(error.message)}</p>`; }
+}
+
+async function loadTicketActivity(ticketId) {
+  try {
+    const activities = await apiGet(`/tickets/${encodeURIComponent(ticketId)}/activity`);
+    $('#detail-activity-list').innerHTML = activities.length ? activities.map(item => `<article class="activity-item"><span class="avatar blue">${escapeHtml(initials(item.userName))}</span><div class="activity-copy"><p><strong>${escapeHtml(item.userName)}</strong> ${escapeHtml(item.action)}${item.oldValue || item.newValue ? ` — ${escapeHtml(item.oldValue || '—')} → ${escapeHtml(item.newValue || '—')}` : ''}</p><time>${escapeHtml(relativeTime(item.createdAt))}</time></div></article>`).join('') : '<p class="comment-empty">No activity yet.</p>';
+  } catch (error) { $('#detail-activity-list').innerHTML = `<p class="comment-empty">${escapeHtml(error.message)}</p>`; }
+}
+
+async function refreshBackendData() { await Promise.all([loadTickets(), loadDashboard()]); }
+
+async function saveTicketForm(event) {
+  event.preventDefault(); const form = event.currentTarget; const raw = Object.fromEntries(new FormData(form).entries());
+  const payload = { subject: raw.subject.trim(), description: raw.description.trim(), category: raw.category, assignedToId: raw.assigneeId ? Number(raw.assigneeId) : null };
+  if (!payload.subject || !payload.description) return setFormError('#form-error', 'Subject and description are required.');
+  $('#form-error').classList.add('hidden');
+  try {
+    if (editingTicketId) await apiPut(`/tickets/${editingTicketId}`, payload);
+    else await apiPost('/tickets', payload);
+    const wasEditing = Boolean(editingTicketId);
+    $('#ticket-modal').close(); editingTicketId = null; currentPage = 0; await refreshBackendData(); showToast(wasEditing ? 'Ticket updated' : 'Ticket created');
+  } catch (error) { setFormError('#form-error', error.message); }
+}
+
+function openBackendTicketForm(ticket = null) {
+  editingTicketId = ticket?.apiId || null; const form = $('#ticket-form'); form.reset(); $('#form-error').classList.add('hidden');
+  $('#form-title').textContent = ticket ? 'Edit ticket' : 'Create a ticket'; $('#form-eyebrow').textContent = ticket ? `EDIT #${ticket.apiId}` : 'NEW REQUEST';
+  form.elements.subject.value = ticket?.subject || ''; form.elements.description.value = ticket?.description || ''; form.elements.category.value = ticket?.category || 'account';
+  form.elements.requester.closest('.form-field').classList.add('hidden'); form.elements.requester.required = false;
+  form.elements.priority.closest('.form-field').classList.add('hidden'); form.elements.assignee.closest('.form-field').classList.add('hidden');
+  let assigneeInput = form.elements.assigneeId;
+  if (!assigneeInput) { assigneeInput = document.createElement('select'); assigneeInput.name = 'assigneeId'; assigneeInput.className = 'hidden'; form.append(assigneeInput); }
+  populateAssigneeOptions(assigneeInput, ticket?.assignedToId); assigneeInput.classList.toggle('hidden', authSession?.role !== 'ADMIN');
+  $('#ticket-modal').showModal();
+}
+
+async function deleteBackendTickets(ids) {
+  try { for (const id of ids) await apiDelete(`/tickets/${encodeURIComponent(id)}`); selectedTicketIds.clear(); $('#detail-modal').close(); await refreshBackendData(); showToast(`${ids.length} ticket${ids.length === 1 ? '' : 's'} deleted`); }
+  catch (error) { showToast(error.message, 'error'); }
+}
+
+async function patchTicket(ticketId, endpoint, payload, successMessage) {
+  try { await apiPatch(`/tickets/${ticketId}/${endpoint}`, payload); await refreshBackendData(); const refreshed = activeTicket(ticketId); if (refreshed && $('#detail-modal').open) await openBackendTicketDetails(ticketId); showToast(successMessage); }
+  catch (error) { showToast(error.message, 'error'); await openBackendTicketDetails(ticketId); }
+}
+
+function bindBackendEvents() {
+  $('#auth-switch').addEventListener('click', toggleAuthMode);
+  $('#auth-form').addEventListener('submit', async event => {
+    event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); $('#auth-error').classList.add('hidden');
+    try { const result = registering ? await apiPost('/auth/register', values) : await apiPost('/auth/login', { email: values.email, password: values.password }); saveSession(result); $('#auth-modal').close(); updateProfileUi(); await refreshBackendData(); showToast(registering ? 'Account created' : 'Signed in'); }
+    catch (error) { setFormError('#auth-error', error.message); }
+  });
+  $('#new-ticket-button').addEventListener('click', () => openBackendTicketForm());
+  $('#export-button').addEventListener('click', downloadCsv);
+  $('#ticket-search').addEventListener('input', () => { window.clearTimeout(searchDebounceId); searchDebounceId = window.setTimeout(() => { currentPage = 0; loadTickets(); }, 300); });
+  ['status-filter', 'priority-filter', 'category-filter', 'sort-filter'].forEach(id => $(`#${id}`).addEventListener('change', () => { currentPage = 0; loadTickets(); }));
+  $('#page-size').addEventListener('change', event => { pageSize = Number(event.target.value) || PAGE_SIZE_DEFAULT; currentPage = 0; loadTickets(); });
+  $('#previous-page').addEventListener('click', () => { if (ticketPage.hasPrevious) { currentPage--; loadTickets(); } }); $('#next-page').addEventListener('click', () => { if (ticketPage.hasNext) { currentPage++; loadTickets(); } });
+  $$('.ticket-tab').forEach(button => button.addEventListener('click', () => { $('#status-filter').value = button.dataset.statusTab === 'all' ? 'all' : button.dataset.statusTab; setSelectedTab(button.dataset.statusTab); currentPage = 0; loadTickets(); }));
+  $('#reset-filters').addEventListener('click', () => { $('#ticket-search').value = ''; $('#status-filter').value = 'all'; $('#priority-filter').value = 'all'; $('#category-filter').value = 'all'; $('#sort-filter').value = 'newest'; currentPage = 0; loadTickets(); });
+  $('#ticket-rows').addEventListener('click', event => { const button = event.target.closest('[data-action]'); if (!button) return; const id = button.dataset.ticketId; if (button.dataset.action === 'open') openBackendTicketDetails(id); if (button.dataset.action === 'edit') openBackendTicketForm(activeTicket(id)); if (button.dataset.action === 'delete') askConfirmation({ title: 'Delete this ticket?', message: 'This ticket will be permanently removed.', action: () => deleteBackendTickets([id]) }); if (button.dataset.action === 'menu') { button.nextElementSibling.classList.toggle('hidden'); } });
+  $('#ticket-rows').addEventListener('change', event => { const input = event.target.closest('[data-select-ticket]'); if (!input) return; input.checked ? selectedTicketIds.add(String(input.dataset.selectTicket)) : selectedTicketIds.delete(String(input.dataset.selectTicket)); renderBackendTickets(); });
+  $('#select-page').addEventListener('change', event => { tickets.forEach(ticket => event.target.checked ? selectedTicketIds.add(String(ticket.apiId)) : selectedTicketIds.delete(String(ticket.apiId))); renderBackendTickets(); });
+  $('#ticket-form').addEventListener('submit', saveTicketForm);
+  $('#detail-status').addEventListener('change', event => patchTicket(detailTicketId, 'status', { status: enumValue(event.target.value) }, 'Status updated'));
+  $('#detail-priority').addEventListener('change', event => patchTicket(detailTicketId, 'priority', { priority: enumValue(event.target.value) }, 'Priority updated'));
+  $('#detail-assignee').addEventListener('change', event => { if (event.target.value) patchTicket(detailTicketId, 'assign', { assignedToId: Number(event.target.value) }, 'Assignee updated'); });
+  $('#edit-ticket-button').addEventListener('click', () => { const ticket = activeTicket(detailTicketId); $('#detail-modal').close(); openBackendTicketForm(ticket); });
+  $('#delete-ticket-button').addEventListener('click', () => askConfirmation({ title: 'Delete this ticket?', message: 'This ticket will be permanently removed.', action: () => deleteBackendTickets([detailTicketId]) }));
+  $('#comment-form').addEventListener('submit', async event => { event.preventDefault(); const message = $('#comment-input').value.trim(); if (!message) return; try { await apiPost(`/tickets/${detailTicketId}/comments`, { message }); $('#comment-input').value = ''; await Promise.all([loadComments(detailTicketId), loadTicketActivity(detailTicketId), loadDashboard()]); showToast('Reply added'); } catch (error) { showToast(error.message, 'error'); } });
+  $('#confirm-action').addEventListener('click', async () => { const action = pendingConfirmAction; pendingConfirmAction = null; $('#confirm-modal').close(); if (action) await action(); });
+  $('#bulk-action').addEventListener('change', async event => { const [kind, value] = event.target.value.split(':'); event.target.value = ''; const ids = [...selectedTicketIds]; if (!kind || !ids.length) return; if (kind === 'delete') return askConfirmation({ title: `Delete ${ids.length} tickets?`, message: 'Selected tickets will be permanently removed.', action: () => deleteBackendTickets(ids) }); try { for (const id of ids) await apiPatch(`/tickets/${id}/${kind === 'status' ? 'status' : 'priority'}`, { [kind]: enumValue(value) }); selectedTicketIds.clear(); await refreshBackendData(); showToast(`${ids.length} tickets updated`); } catch (error) { showToast(error.message, 'error'); } });
+  $('#clear-selection').addEventListener('click', () => { selectedTicketIds.clear(); renderBackendTickets(); });
+  $('#priority-details').addEventListener('click', () => { $('#priority-filter').value = 'Urgent'; currentPage = 0; loadTickets(); $('#tickets').scrollIntoView({ behavior: 'smooth' }); });
+  $$('.nav-link').forEach(link => link.addEventListener('click', () => {
+    $$('.nav-link').forEach(item => item.classList.remove('active'));
+    link.classList.add('active');
+    if (link.dataset.view === 'overview') {
+      activeFilter = { nav: '', assignee: '', priority: '' };
+      $('#status-filter').value = 'all'; $('#priority-filter').value = 'all'; $('#category-filter').value = 'all'; $('#ticket-search').value = '';
+      setSelectedTab('all'); currentPage = 0; loadTickets();
+      return;
+    }
+    if (link.dataset.navAssignee) {
+      activeFilter = { nav: '', assignee: authSession?.role === 'AGENT' ? String(authSession.userId) : '', priority: '' };
+      $('#status-filter').value = 'all'; $('#priority-filter').value = 'all'; $('#category-filter').value = 'all'; $('#ticket-search').value = '';
+    } else if (link.dataset.navPriority) {
+      activeFilter = { nav: '', assignee: '', priority: link.dataset.navPriority };
+      $('#priority-filter').value = link.dataset.navPriority; $('#status-filter').value = 'all'; $('#category-filter').value = 'all'; $('#ticket-search').value = '';
+    } else if (link.dataset.navCategory) {
+      activeFilter = { nav: '', assignee: '', priority: '' };
+      $('#category-filter').value = link.dataset.navCategory; $('#status-filter').value = 'all'; $('#priority-filter').value = 'all'; $('#ticket-search').value = '';
+    } else if (link.dataset.navFilter) {
+      activeFilter = { nav: '', assignee: '', priority: '' };
+      $('#status-filter').value = link.dataset.navFilter === 'all' ? 'all' : link.dataset.navFilter;
+      $('#priority-filter').value = 'all'; $('#category-filter').value = 'all'; $('#ticket-search').value = '';
+      setSelectedTab(link.dataset.navFilter === 'all' ? 'all' : link.dataset.navFilter);
+    }
+    if (link.dataset.navAssignee || link.dataset.navPriority || link.dataset.navCategory || link.dataset.navFilter) {
+      currentPage = 0; loadTickets();
+    }
+  }));
+  $('#notifications-button').addEventListener('click', event => {
+    event.stopPropagation();
+    const popover = $('#top-popover');
+    const activities = dashboardStatistics?.recentActivity || [];
+    popover.dataset.kind = 'activity';
+    popover.innerHTML = `<h3>Recent activity</h3>${activities.length ? activities.slice(0, 4).map(item => `<p><strong>${escapeHtml(item.actorName)}</strong> ${escapeHtml(item.action.toLowerCase())} <strong>#${item.ticketId}</strong> · ${escapeHtml(relativeTime(item.createdAt))}</p>`).join('') : '<p>No recent activity yet.</p>'}<button class="text-button" data-popover-action="activity">Open activity log →</button>`;
+    popover.classList.toggle('hidden');
+  });
+  $('#top-popover').addEventListener('click', event => {
+    if (event.target.closest('[data-popover-action="activity"]')) { $('#top-popover').classList.add('hidden'); $('#recent-activity').scrollIntoView({ behavior: 'smooth' }); }
+  });
+  $('#mobile-menu').addEventListener('click', event => { event.stopPropagation(); setMobileNavigation(!$('#sidebar').classList.contains('mobile-open')); });
+  document.addEventListener('click', event => {
+    if (!event.target.closest('#top-popover, #notifications-button')) $('#top-popover').classList.add('hidden');
+    if (!event.target.closest('.row-actions')) $$('.row-menu').forEach(menu => menu.classList.add('hidden'));
+    if (window.innerWidth <= 520 && !event.target.closest('#sidebar, #mobile-menu')) setMobileNavigation(false);
+  });
+  window.addEventListener('hashchange', setPageFromHash);
+  $('#clear-activity').classList.add('hidden');
+  $('#profile-menu').addEventListener('click', () => { clearSession(); showAuthDialog(); });
+  $('#user-chip').addEventListener('click', () => { clearSession(); showAuthDialog(); });
+  $$('[data-close]').forEach(button => button.addEventListener('click', () => document.getElementById(button.dataset.close).close()));
+}
+
+async function initializeBackend() {
+  $('#date-label').textContent = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date()).toUpperCase();
+  $('#page-size').value = String(PAGE_SIZE_DEFAULT); currentPage = 0; bindBackendEvents(); updateProfileUi();
+  if (!authSession?.token) { resetBackendView(); showAuthDialog(); return; }
+  setBackendConnection('Connecting…');
+  await refreshBackendData();
+}
+
+initializeBackend();

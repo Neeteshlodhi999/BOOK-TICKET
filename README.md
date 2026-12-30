@@ -1,65 +1,90 @@
 # Book Ticket
 
-A responsive support workspace for a small customer service team. The dashboard includes live ticket metrics, weekly activity and priority charts, filters, sorting, pagination, bulk actions, and recent activity. Create, edit, assign, update, reply to, export, and delete tickets. Ticket and activity data persist in local storage; when the REST API is available, ticket changes also sync to PostgreSQL.
+Book Ticket is a responsive support-management dashboard with a Vanilla JavaScript frontend and a Java 21 Spring Boot backend. The dashboard uses JWT authentication and MySQL as the source of truth for tickets, comments, activity history, search, pagination, and statistics.
 
-## Run locally
+## Local development
 
-### Browser demo
+Requirements: Node.js 22+, Java 21, Maven, and MySQL 8+.
 
-Open `index.html` directly in a modern browser. All dashboard interactions work with local storage; the API status badge shows whether the app is also connected to PostgreSQL.
+Create the MySQL database once:
 
-### API and PostgreSQL
-
-Requirements: Node.js 22 or newer and PostgreSQL.
-
-1. Create a PostgreSQL database named `book_ticket`.
-2. Apply the schema and sample tickets from the project root:
-
-   ```sh
-   psql -d book_ticket -f db/schema.sql
-   psql -d book_ticket -f db/seed.sql
-   ```
-
-3. Copy `.env.example` to `.env` and set `DATABASE_URL` for your database.
-4. Install dependencies and start the server:
-
-   ```sh
-   npm install
-   npm run dev
-   ```
-
-5. Open <http://localhost:3000>. The footer shows whether the API is connected.
-
-To reset the seeded sample data, open the browser developer console and run:
-
-```js
-localStorage.removeItem('book-ticket-tickets');
-localStorage.removeItem('book-ticket-activity');
-location.reload();
+```sql
+CREATE DATABASE book_ticket_db;
 ```
+
+Start the Spring Boot backend in one terminal:
+
+```powershell
+cd backend
+$env:DB_URL='jdbc:mysql://localhost:3306/book_ticket_db?useSSL=false&serverTimezone=UTC'
+$env:DB_USERNAME='your_mysql_user'
+$env:DB_PASSWORD='your_mysql_password'
+$env:JWT_SECRET='replace-with-a-base64-encoded-secret-of-at-least-32-bytes'
+mvn spring-boot:run
+```
+
+The backend runs at `http://localhost:8080` and allows the frontend origins `http://localhost:3000` and `http://127.0.0.1:3000` by default.
+
+Start the frontend in another terminal from the project root:
+
+```powershell
+npm install
+npm start
+```
+
+Open <http://localhost:3000>. Register or sign in through the dashboard. The browser stores only the JWT and basic display identity in `sessionStorage`; ticket, comment, activity, and dashboard data are always requested from Spring Boot/MySQL.
+
+To use a different backend address, set `window.BOOK_TICKET_API_BASE` before `app.js` loads. The default is `http://localhost:8080/api`.
+
+## API documentation
+
+- Swagger UI: <http://localhost:8080/swagger-ui/index.html>
+- OpenAPI JSON: <http://localhost:8080/v3/api-docs>
+- Health: `GET /api/health`
+
+Swagger UI supports the Bearer JWT returned by login. Registration always creates an `AGENT`; provision `ADMIN` accounts through a trusted administrative process.
+
+### API endpoints
+
+- Authentication: `POST /api/auth/register`, `POST /api/auth/login`
+- Tickets: `POST /api/tickets`, `GET /api/tickets`, `GET /api/tickets/{ticketId}`, `PUT /api/tickets/{ticketId}`, `DELETE /api/tickets/{ticketId}`
+- Ticket changes: `PATCH /api/tickets/{ticketId}/status`, `/priority`, `/assign`
+- Ticket listing query parameters: `search`, `status`, `priority`, `category`, `assignedTo`, `requesterId`, `page`, `size`, `sortBy`, `sortDirection`
+- Comments: `POST` and `GET /api/tickets/{ticketId}/comments`
+- Activity history: `GET /api/tickets/{ticketId}/activity`
+- Dashboard statistics: `GET /api/dashboard/statistics`
+
+All ticket, comment, activity, and dashboard endpoints require a valid JWT. Agents only receive data for tickets assigned to them; administrators can access all tickets.
+
+## Verification commands
+
+Run from the project root:
+
+```powershell
+node --check app.js
+```
+
+Run backend compilation and tests from the `backend/` folder:
+
+```powershell
+mvn test
+```
+
+The repository currently has no automated test source files. The API and MySQL integration was also exercised with temporary records during final verification.
 
 ## Features
 
-- Four live metrics, a 7-day ticket activity chart, and priority distribution
-- Search and combine status, priority, and category filters
-- Sort by newest, oldest, priority, or subject; paginate and choose page size
-- Select multiple tickets and bulk update status or priority, or delete with confirmation
-- Create and edit tickets with validation; manage status, priority, category, and assignee
-- Ticket details, conversation replies, deletion confirmation, activity log, and CSV export
-- Responsive navigation, filters, tables, dialogs, charts, and toast notifications
-- Local storage persistence with optional PostgreSQL API synchronization
+- JWT registration, login, logout, and session-expiration handling
+- Ticket CRUD, status, priority, and permitted assignment controls
+- Backend search, filters, sorting, pagination, and role-based ticket visibility
+- Ticket comments and automatic activity history
+- Dashboard counts, seven-day creation trend, priority breakdown, and recent activity
+- Responsive SaaS dashboard with loading, error, empty, success, and confirmation states
 
-## Files
+## Project structure
 
-- `index.html` — accessible page structure and dialogs
-- `styles.css` — responsive interface styles
-- `app.js` — sample data, ticket interactions, and local persistence
-- `api.css` — connection indicator styling
-- `server/server.js` — Express REST API and static file server
-- `db/schema.sql` — PostgreSQL ticket and comment tables
-- `db/seed.sql` — sample support tickets
-- `.env.example` — local server configuration template
+- `index.html`, `styles.css`, `app.js` — frontend dashboard
+- `backend/` — Spring Boot API, JPA entities, JWT security, services, and repositories
+- `server/`, `db/` — preserved legacy Node.js/Express and PostgreSQL implementation; not used by the Spring Boot integration
 
-## Next steps
-
-Add authentication and role-based access, audit history, service-level deadlines, and deployment.
+Do not commit `.env` files. Configure the database and JWT secret through environment variables.

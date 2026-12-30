@@ -45,7 +45,7 @@ public class TicketActivity {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    protected TicketActivity() {
+    public TicketActivity() {
     }
 
     @PrePersist
